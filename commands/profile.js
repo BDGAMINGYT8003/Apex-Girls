@@ -30,8 +30,8 @@ module.exports = {
             )
             .addSeparatorComponents(new SeparatorBuilder())
             .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(`## 📊 Statistics\n**Level:** ${user.level}\n**Total XP:** ${user.xp.toFixed(2)}\n**CI Tokens:** ${user.ciTokens.toLocaleString()}`),
-                new TextDisplayBuilder().setContent(`## 📈 Progress to Level ${user.level + 1}\n${progressBar}\n**${user.xp.toFixed(2)}** / **${xpForNext}** XP`)
+                new TextDisplayBuilder().setContent(`## 📊 Statistics\n**Level:** ${user.level}\n**Total XP:** ${user.xp.toLocaleString()}\n**CI Tokens:** ${user.ciTokens.toLocaleString()}`),
+                new TextDisplayBuilder().setContent(`## 📈 Progress to Level ${user.level + 1}\n${progressBar}\n**${user.xp}** / **${xpForNext}** XP`)
             );
 
         await interaction.reply({

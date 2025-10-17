@@ -24,18 +24,17 @@ module.exports = {
         }
 
         const messageLength = message.content.length;
+        let xpGain = 1;
 
-        let xpGain;
-        if (messageLength === 0) {
-            return; // Do not award XP for empty messages
-        } else if (messageLength >= 1000) {
-            xpGain = 5.00;
-        } else {
-            xpGain = 0.10 + (4.90 * (messageLength - 1)) / 999;
+        if (messageLength > 100) {
+            xpGain = 5;
+        } else if (messageLength > 50) {
+            xpGain = 3;
+        } else if (messageLength > 20) {
+            xpGain = 2;
         }
 
-        let newXP = user.xp + xpGain;
-        newXP = parseFloat(newXP.toFixed(2)); // Round the FINAL XP value before storage
+        const newXP = user.xp + xpGain;
         let newLevel = user.level;
         let leveledUp = false;
         let ciGained = 0;
