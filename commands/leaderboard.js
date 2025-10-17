@@ -50,13 +50,13 @@ module.exports = {
             
             try {
                 const discordUser = await interaction.client.users.fetch(player.userId);
-                const displayText = `${rankIcon} **${discordUser.username}**\n└─ Level ${player.level} • ${player.xp.toLocaleString()} XP`;
+                const displayText = `${rankIcon} **${discordUser.username}**\n└─ Level ${player.level} • ${player.xp.toFixed(2)} XP`;
                 
                 leaderboardContainer.addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(displayText)
                 );
             } catch (error) {
-                const displayText = `${rankIcon} **Unknown User**\n└─ Level ${player.level} • ${player.xp.toLocaleString()} XP`;
+                const displayText = `${rankIcon} **Unknown User**\n└─ Level ${player.level} • ${player.xp.toFixed(2)} XP`;
                 
                 leaderboardContainer.addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(displayText)
