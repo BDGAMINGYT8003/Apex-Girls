@@ -1,6 +1,7 @@
 const { 
     ContainerBuilder, 
-    SectionBuilder, 
+    TextDisplayBuilder,
+    SeparatorBuilder,
     ActionRowBuilder, 
     ButtonBuilder, 
     ButtonStyle, 
@@ -11,19 +12,13 @@ const { updateUser } = require('../database/db');
 async function showTutorial(interaction) {
     const step1 = new ContainerBuilder()
         .setAccentColor(0xFF6B9D)
-        .addSectionComponents(
-            section => section
-                .addTextDisplayComponents(
-                    text => text.setContent(`# 🌟 Welcome to Apex Grid!`),
-                    text => text.setContent(`The premier engagement system for **Apex Girls** community!`)
-                )
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(`# 🌟 Welcome to Apex Grid!`),
+            new TextDisplayBuilder().setContent(`The premier engagement system for **Apex Girls** community!`)
         )
-        .addSeparatorComponents(separator => separator)
-        .addSectionComponents(
-            section => section
-                .addTextDisplayComponents(
-                    text => text.setContent(`## 🎯 What is Apex Grid?\n\nApex Grid is a competitive monthly economy where you earn **Server XP** and **CI Tokens** by engaging with the community. Climb the leaderboard, unlock exclusive rewards, and dominate the Apex Market!`)
-                )
+        .addSeparatorComponents(new SeparatorBuilder())
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(`## 🎯 What is Apex Grid?\n\nApex Grid is a competitive monthly economy where you earn **Server XP** and **CI Tokens** by engaging with the community. Climb the leaderboard, unlock exclusive rewards, and dominate the Apex Market!`)
         );
 
     const nextButton = new ActionRowBuilder()
@@ -36,8 +31,7 @@ async function showTutorial(interaction) {
 
     await interaction.reply({
         components: [step1, nextButton],
-        flags: MessageFlags.IsComponentsV2,
-        ephemeral: true
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
     });
 
     const collector = interaction.channel.createMessageComponentCollector({
@@ -49,19 +43,13 @@ async function showTutorial(interaction) {
         if (i.customId === 'tutorial_step2') {
             const step2 = new ContainerBuilder()
                 .setAccentColor(0x00D9FF)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`## 💎 Dual Currency System`)
-                        )
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## 💎 Dual Currency System`)
                 )
-                .addSeparatorComponents(separator => separator)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`### ⚡ Server XP & Level\n• Unlocks Market Tiers\n• Determines Leaderboard rank\n• **Resets monthly**\n\nEarn by chatting and participating!`),
-                            text => text.setContent(`### 🪙 CI Tokens (Calamity Intel)\n• Spending currency for the Market\n• Earned when you level up\n• **Resets monthly**\n• Daily cap: 70 tokens`)
-                        )
+                .addSeparatorComponents(new SeparatorBuilder())
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`### ⚡ Server XP & Level\n• Unlocks Market Tiers\n• Determines Leaderboard rank\n• **Resets monthly**\n\nEarn by chatting and participating!`),
+                    new TextDisplayBuilder().setContent(`### 🪙 CI Tokens (Calamity Intel)\n• Spending currency for the Market\n• Earned when you level up\n• **Resets monthly**\n• Daily cap: 70 tokens`)
                 );
 
             const nextButton2 = new ActionRowBuilder()
@@ -79,19 +67,13 @@ async function showTutorial(interaction) {
         } else if (i.customId === 'tutorial_step3') {
             const step3 = new ContainerBuilder()
                 .setAccentColor(0xFFD700)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`## 🏪 The Apex Market & Monthly Reset`)
-                        )
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## 🏪 The Apex Market & Monthly Reset`)
                 )
-                .addSeparatorComponents(separator => separator)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`### 🛒 Market Features\n• Purchase exclusive in-game items\n• Each user has **personal monthly stock**\n• Items have level requirements\n• Receive instant reward codes`),
-                            text => text.setContent(`### 🔄 Monthly Reset (1st of each month)\n• All XP & Levels reset to 0\n• All CI Tokens reset to 0\n• Market stock replenished\n• Top 5 players win prizes!`)
-                        )
+                .addSeparatorComponents(new SeparatorBuilder())
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`### 🛒 Market Features\n• Purchase exclusive in-game items\n• Each user has **personal monthly stock**\n• Items have level requirements\n• Receive instant reward codes`),
+                    new TextDisplayBuilder().setContent(`### 🔄 Monthly Reset (1st of each month)\n• All XP & Levels reset to 0\n• All CI Tokens reset to 0\n• Market stock replenished\n• Top 5 players win prizes!`)
                 );
 
             const finishButton = new ActionRowBuilder()
@@ -111,12 +93,9 @@ async function showTutorial(interaction) {
 
             const completion = new ContainerBuilder()
                 .setAccentColor(0x00FF88)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`# ✅ You're all set!`),
-                            text => text.setContent(`Start chatting to earn XP and CI Tokens!\n\n**Commands:**\n• \`/profile\` - View your stats\n• \`/market\` - Browse the Apex Market\n• \`/leaderboard\` - See top players`)
-                        )
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`# ✅ You're all set!`),
+                    new TextDisplayBuilder().setContent(`Start chatting to earn XP and CI Tokens!\n\n**Commands:**\n• \`/profile\` - View your stats\n• \`/market\` - Browse the Apex Market\n• \`/leaderboard\` - See top players`)
                 );
 
             await i.update({

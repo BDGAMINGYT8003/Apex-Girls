@@ -1,7 +1,8 @@
 const { 
     SlashCommandBuilder, 
     ContainerBuilder, 
-    SectionBuilder,
+    TextDisplayBuilder,
+    SeparatorBuilder,
     ActionRowBuilder,
     StringSelectMenuBuilder,
     ModalBuilder,
@@ -32,19 +33,13 @@ module.exports = {
 
         const marketContainer = new ContainerBuilder()
             .setAccentColor(0xFF6B9D)
-            .addSectionComponents(
-                section => section
-                    .addTextDisplayComponents(
-                        text => text.setContent(`# 🏪 Apex Market`),
-                        text => text.setContent(`**Your CI Tokens:** ${user.ciTokens.toLocaleString()} | **Your Level:** ${user.level}`)
-                    )
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(`# 🏪 Apex Market`),
+                new TextDisplayBuilder().setContent(`**Your CI Tokens:** ${user.ciTokens.toLocaleString()} | **Your Level:** ${user.level}`)
             )
-            .addSeparatorComponents(separator => separator)
-            .addSectionComponents(
-                section => section
-                    .addTextDisplayComponents(
-                        text => text.setContent(`## 📦 Available Items\nSelect an item below to purchase:`)
-                    )
+            .addSeparatorComponents(new SeparatorBuilder())
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(`## 📦 Available Items\nSelect an item below to purchase:`)
             );
 
         let itemsText = '';
@@ -55,11 +50,8 @@ module.exports = {
             itemsText += `**${item.name}**\n└─ ${item.cost} CI${levelReqDisplay} • Stock: ${stockDisplay}\n\n`;
         });
 
-        marketContainer.addSectionComponents(
-            section => section
-                .addTextDisplayComponents(
-                    text => text.setContent(itemsText.trim())
-                )
+        marketContainer.addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(itemsText.trim())
         );
 
         const selectMenu = new ActionRowBuilder()
@@ -78,8 +70,7 @@ module.exports = {
 
         await interaction.reply({
             components: [marketContainer, selectMenu],
-            flags: MessageFlags.IsComponentsV2,
-            ephemeral: true
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
 
         const collector = interaction.channel.createMessageComponentCollector({
@@ -98,12 +89,9 @@ module.exports = {
                 if (userNow.level < selectedItem.levelReq) {
                     const errorContainer = new ContainerBuilder()
                         .setAccentColor(0xFF0000)
-                        .addSectionComponents(
-                            section => section
-                                .addTextDisplayComponents(
-                                    text => text.setContent(`❌ **Level Requirement Not Met**`),
-                                    text => text.setContent(`You need to be **Level ${selectedItem.levelReq}** to purchase this item.\nYour current level: **${userNow.level}**`)
-                                )
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(`❌ **Level Requirement Not Met**`),
+                            new TextDisplayBuilder().setContent(`You need to be **Level ${selectedItem.levelReq}** to purchase this item.\nYour current level: **${userNow.level}**`)
                         );
 
                     return await i.update({
@@ -137,12 +125,9 @@ module.exports = {
                 if (userNow.ciTokens < totalCost) {
                     const errorContainer = new ContainerBuilder()
                         .setAccentColor(0xFF0000)
-                        .addSectionComponents(
-                            section => section
-                                .addTextDisplayComponents(
-                                    text => text.setContent(`❌ **Insufficient CI Tokens**`),
-                                    text => text.setContent(`You need **${totalCost}** CI but only have **${userNow.ciTokens}** CI.`)
-                                )
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(`❌ **Insufficient CI Tokens**`),
+                            new TextDisplayBuilder().setContent(`You need **${totalCost}** CI but only have **${userNow.ciTokens}** CI.`)
                         );
 
                     return await i.update({
@@ -154,12 +139,9 @@ module.exports = {
                 if (currentStock !== -1 && quantity > currentStock) {
                     const errorContainer = new ContainerBuilder()
                         .setAccentColor(0xFF0000)
-                        .addSectionComponents(
-                            section => section
-                                .addTextDisplayComponents(
-                                    text => text.setContent(`❌ **Insufficient Stock**`),
-                                    text => text.setContent(`You only have **${currentStock}** of this item available this month.`)
-                                )
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(`❌ **Insufficient Stock**`),
+                            new TextDisplayBuilder().setContent(`You only have **${currentStock}** of this item available this month.`)
                         );
 
                     return await i.update({
@@ -180,12 +162,9 @@ module.exports = {
 
                 const successContainer = new ContainerBuilder()
                     .setAccentColor(0x00FF88)
-                    .addSectionComponents(
-                        section => section
-                            .addTextDisplayComponents(
-                                text => text.setContent(`✅ **Purchase Successful!**`),
-                                text => text.setContent(`**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Cost:** ${totalCost} CI\n\n**Reward Code:** \`${code}\`\n\n⚠️ Copy this code before it disappears!\n📬 A copy has also been sent to your DMs.`)
-                            )
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`✅ **Purchase Successful!**`),
+                        new TextDisplayBuilder().setContent(`**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Cost:** ${totalCost} CI\n\n**Reward Code:** \`${code}\`\n\n⚠️ Copy this code before it disappears!\n📬 A copy has also been sent to your DMs.`)
                     );
 
                 try {
@@ -205,11 +184,8 @@ module.exports = {
             } else if (i.customId === 'cancel_purchase') {
                 const cancelContainer = new ContainerBuilder()
                     .setAccentColor(0xFFD700)
-                    .addSectionComponents(
-                        section => section
-                            .addTextDisplayComponents(
-                                text => text.setContent(`❌ Purchase cancelled.`)
-                            )
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`❌ Purchase cancelled.`)
                     );
 
                 await i.update({
@@ -230,18 +206,14 @@ module.exports = {
             if (isNaN(quantityValue) || quantityValue < 1) {
                 const errorContainer = new ContainerBuilder()
                     .setAccentColor(0xFF0000)
-                    .addSectionComponents(
-                        section => section
-                            .addTextDisplayComponents(
-                                text => text.setContent(`❌ **Invalid Quantity**`),
-                                text => text.setContent(`Please enter a valid number greater than 0.`)
-                            )
+                    .addTextDisplayComponents(
+                        new TextDisplayBuilder().setContent(`❌ **Invalid Quantity**`),
+                        new TextDisplayBuilder().setContent(`Please enter a valid number greater than 0.`)
                     );
 
                 return await i.reply({
                     components: [errorContainer],
-                    flags: MessageFlags.IsComponentsV2,
-                    ephemeral: true
+                    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                 });
             }
 
@@ -250,12 +222,9 @@ module.exports = {
 
             const confirmContainer = new ContainerBuilder()
                 .setAccentColor(0x00D9FF)
-                .addSectionComponents(
-                    section => section
-                        .addTextDisplayComponents(
-                            text => text.setContent(`## 🛒 Confirm Purchase`),
-                            text => text.setContent(`**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Total Cost:** ${totalCost} CI\n\nProceed with this purchase?`)
-                        )
+                .addTextDisplayComponents(
+                    new TextDisplayBuilder().setContent(`## 🛒 Confirm Purchase`),
+                    new TextDisplayBuilder().setContent(`**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Total Cost:** ${totalCost} CI\n\nProceed with this purchase?`)
                 );
 
             const confirmButtons = new ActionRowBuilder()

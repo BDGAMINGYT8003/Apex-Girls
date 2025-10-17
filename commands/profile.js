@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ContainerBuilder, SectionBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
 const { getUser, createUser, getXPForNextLevel } = require('../database/db');
 const { showTutorial } = require('../utils/tutorial');
 
@@ -24,26 +24,19 @@ module.exports = {
 
         const profileContainer = new ContainerBuilder()
             .setAccentColor(0x00D9FF)
-            .addSectionComponents(
-                section => section
-                    .addTextDisplayComponents(
-                        text => text.setContent(`# 🎮 ${interaction.user.username}'s Apex Grid Profile`),
-                        text => text.setContent(`**Current Monthly Cycle** • Resets on the 1st of each month`)
-                    )
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(`# 🎮 ${interaction.user.username}'s Apex Grid Profile`),
+                new TextDisplayBuilder().setContent(`**Current Monthly Cycle** • Resets on the 1st of each month`)
             )
-            .addSeparatorComponents(separator => separator)
-            .addSectionComponents(
-                section => section
-                    .addTextDisplayComponents(
-                        text => text.setContent(`## 📊 Statistics\n**Level:** ${user.level}\n**Total XP:** ${user.xp.toLocaleString()}\n**CI Tokens:** ${user.ciTokens.toLocaleString()}`),
-                        text => text.setContent(`## 📈 Progress to Level ${user.level + 1}\n${progressBar}\n**${user.xp}** / **${xpForNext}** XP`)
-                    )
+            .addSeparatorComponents(new SeparatorBuilder())
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(`## 📊 Statistics\n**Level:** ${user.level}\n**Total XP:** ${user.xp.toLocaleString()}\n**CI Tokens:** ${user.ciTokens.toLocaleString()}`),
+                new TextDisplayBuilder().setContent(`## 📈 Progress to Level ${user.level + 1}\n${progressBar}\n**${user.xp}** / **${xpForNext}** XP`)
             );
 
         await interaction.reply({
             components: [profileContainer],
-            flags: MessageFlags.IsComponentsV2,
-            ephemeral: true
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
         });
     }
 };
