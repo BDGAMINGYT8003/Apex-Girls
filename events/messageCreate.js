@@ -24,15 +24,16 @@ module.exports = {
         }
 
         const messageLength = message.content.length;
-        let xpGain = 1;
+        if (messageLength === 0) return;
 
-        if (messageLength > 100) {
-            xpGain = 5;
-        } else if (messageLength > 50) {
-            xpGain = 3;
-        } else if (messageLength > 20) {
-            xpGain = 2;
+        let xpGain;
+        if (messageLength >= 1000) {
+            xpGain = 5.00;
+        } else {
+            xpGain = 0.10 + (4.90 * (messageLength - 1)) / 999;
         }
+
+        xpGain = Math.round(xpGain * 100) / 100;
 
         const newXP = user.xp + xpGain;
         let newLevel = user.level;
