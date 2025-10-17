@@ -51,14 +51,25 @@ module.exports = {
         }
 
         const dailyCICap = 70;
-        if (user.ciTokens + ciGained > dailyCICap) {
-            ciGained = Math.max(0, dailyCICap - user.ciTokens);
+        const today = new Date().toISOString().split('T')[0];
+        let dailyCIEarned = user.dailyCIEarned || 0;
+        let lastCIResetDate = user.lastCIResetDate || today;
+
+        if (today !== lastCIResetDate) {
+            dailyCIEarned = 0;
+            lastCIResetDate = today;
+        }
+
+        if (dailyCIEarned + ciGained > dailyCICap) {
+            ciGained = Math.max(0, dailyCICap - dailyCIEarned);
         }
 
         updateUser(message.guild.id, message.author.id, {
             xp: newXP,
             level: newLevel,
             ciTokens: user.ciTokens + ciGained,
+            dailyCIEarned: dailyCIEarned + ciGained,
+            lastCIResetDate: lastCIResetDate,
             lastXPGain: now
         });
 

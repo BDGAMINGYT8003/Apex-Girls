@@ -5,42 +5,6 @@ const path = require('path');
 const cron = require('node-cron');
 const { initDB, resetMonthlyData, getLeaderboard, generateRewardCode } = require('./database/db');
 
-let connectionSettings;
-
-async function getAccessToken() {
-    if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
-        return connectionSettings.settings.access_token;
-    }
-    
-    const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-    const xReplitToken = process.env.REPL_IDENTITY 
-        ? 'repl ' + process.env.REPL_IDENTITY 
-        : process.env.WEB_REPL_RENEWAL 
-        ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-        : null;
-
-    if (!xReplitToken) {
-        throw new Error('X_REPLIT_TOKEN not found for repl/depl');
-    }
-
-    connectionSettings = await fetch(
-        'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=discord',
-        {
-            headers: {
-                'Accept': 'application/json',
-                'X_REPLIT_TOKEN': xReplitToken
-            }
-        }
-    ).then(res => res.json()).then(data => data.items?.[0]);
-
-    const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
-
-    if (!connectionSettings || !accessToken) {
-        throw new Error('Discord not connected');
-    }
-    return accessToken;
-}
-
 async function main() {
     console.log(chalk.cyan.bold('\n╔════════════════════════════════════════╗'));
     console.log(chalk.cyan.bold('║     APEX GIRLS DISCORD BOT v1.0        ║'));
@@ -49,8 +13,14 @@ async function main() {
     initDB();
     console.log(chalk.green('✓ Database initialized'));
 
-    const token = await getAccessToken();
-    console.log(chalk.green('✓ Discord token retrieved'));
+    const token = process.env.BOT_TOKEN;
+    const clientId = process.env.CLIENT_ID;
+
+    if (!token || !clientId) {
+        throw new Error('BOT_TOKEN and CLIENT_ID must be set in environment variables');
+    }
+
+    console.log(chalk.green('✓ Discord credentials loaded'));
 
     const client = new Client({
         intents: [
@@ -88,7 +58,7 @@ async function main() {
         const commands = Array.from(client.commands.values()).map(cmd => cmd.data.toJSON());
         
         const data = await rest.put(
-            Routes.applicationCommands(connectionSettings.settings.application_id),
+            Routes.applicationCommands(clientId),
             { body: commands }
         );
 
@@ -153,9 +123,9 @@ async function main() {
         timezone: 'UTC'
     });
 
-    client.once('ready', () => {
-        console.log(chalk.green.bold(`\n✓ Bot is online as ${client.user.tag}!`));
-        console.log(chalk.cyan(`\n🌐 Active in ${client.guilds.cache.size} server(s)\n`));
+    client.once('ready', (c) => {
+        console.log(chalk.green.bold(`\n✓ Bot is online as ${c.user.tag}!`));
+        console.log(chalk.cyan(`\n🌐 Active in ${c.guilds.cache.size} server(s)\n`));
         console.log(chalk.gray('═'.repeat(50)));
     });
 

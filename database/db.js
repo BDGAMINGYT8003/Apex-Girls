@@ -63,6 +63,8 @@ function createUser(guildId, userId) {
         xp: 0,
         level: 0,
         ciTokens: 0,
+        dailyCIEarned: 0,
+        lastCIResetDate: new Date().toISOString().split('T')[0],
         onboarded: false,
         lastXPGain: 0,
         marketStock
@@ -120,6 +122,8 @@ function resetMonthlyData(guildId) {
                 xp: 0,
                 level: 0,
                 ciTokens: 0,
+                dailyCIEarned: 0,
+                lastCIResetDate: new Date().toISOString().split('T')[0],
                 marketStock
             };
         }
@@ -133,7 +137,6 @@ function getXPForNextLevel(currentLevel) {
 }
 
 function getCITokensForLevel(newLevel) {
-    if (newLevel <= 1) return 0;
     return Math.floor(5 + (0.25 * (newLevel - 1)));
 }
 
