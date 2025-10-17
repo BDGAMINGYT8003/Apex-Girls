@@ -70,7 +70,7 @@ module.exports = {
 
         await interaction.reply({
             components: [marketContainer, selectMenu],
-            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            flags: MessageFlags.IsComponentsV2
         });
 
         const collector = interaction.channel.createMessageComponentCollector({
@@ -168,8 +168,18 @@ module.exports = {
                     );
 
                 try {
+                    const dmContainer = new ContainerBuilder()
+                        .setAccentColor(0x00FF88)
+                        .addTextDisplayComponents(
+                            new TextDisplayBuilder().setContent(`## 🎁 Apex Market Purchase Receipt`),
+                            new TextDisplayBuilder().setContent(`**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Reward Code:** \`${code}\``),
+                            new TextDisplayBuilder().setContent(`\nRedeem this code in-game to receive your items!`),
+                            new TextDisplayBuilder().setContent(`\n*This code was also sent in the server channel using an invisible ephemeral message that is only visible to you, so no one else can see it.*`)
+                        );
+
                     await i.user.send({
-                        content: `🎁 **Apex Market Purchase Receipt**\n\n**Item:** ${selectedItem.name}\n**Quantity:** ${quantity}\n**Reward Code:** \`${code}\`\n\nRedeem this code in-game to receive your items!\n\n*This code was also sent in the server channel.*`
+                        components: [dmContainer],
+                        flags: MessageFlags.IsComponentsV2
                     });
                 } catch (error) {
                     console.log('Could not send DM to user');

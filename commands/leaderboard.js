@@ -30,7 +30,7 @@ module.exports = {
 
             return await interaction.reply({
                 components: [emptyContainer],
-                flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+                flags: MessageFlags.IsComponentsV2
             });
         }
 
@@ -71,7 +71,7 @@ module.exports = {
 
         await interaction.reply({
             components: [leaderboardContainer],
-            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+            flags: MessageFlags.IsComponentsV2
         });
     }
 };
